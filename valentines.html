@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ffd1dc;
+      --bg2:#f7c0ff;
+      --card:#ffffffcc;
+      --shadow: 0 18px 60px rgba(0,0,0,.18);
+      --text:#1f1f1f;
+      --yes:#ff3b7a;
+      --yes2:#ff2d6a;
+      --no:#f2f2f2;
+      --noText:#444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, #ffffff88 0%, transparent 60%),
+        radial-gradient(900px 600px at 90% 30%, #ffffff66 0%, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      padding:24px;
+    }
+
+    /* Floating hearts (subtle) */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      opacity:.55;
+    }
+    .heart{
+      position:absolute;
+      font-size:18px;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+      animation: floatUp linear infinite;
+      user-select:none;
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(110vh) translateX(0) rotate(0deg); opacity:0; }
+      10%{ opacity:1; }
+      to{ transform: translateY(-20vh) translateX(60px) rotate(20deg); opacity:0; }
+    }
+
+    .wrap{
+      width:min(560px, 100%);
+      position:relative;
+    }
+
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid #ffffffaa;
+      border-radius:22px;
+      box-shadow: var(--shadow);
+      padding:26px 22px 22px;
+      text-align:center;
+      position:relative;
+    }
+
+    .bear{
+      width:64px;
+      height:64px;
+      margin:0 auto 10px;
+      display:grid;
+      place-items:center;
+      border-radius:18px;
+      background:#fff;
+      border:1px solid #00000010;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      font-size:34px;
+    }
+
+    h1{
+      margin:10px 0 0;
+      font-size: clamp(22px, 4vw, 30px);
+      letter-spacing:-.02em;
+      line-height:1.2;
+    }
+    .sub{
+      margin:10px 0 0;
+      font-size:14px;
+      opacity:.7;
+    }
+
+    .btnRow{
+      margin-top:18px;
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      flex-wrap:wrap;
+      position:relative;
+      padding:18px 0 6px;
+      min-height:72px;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      padding:14px 22px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:16px;
+      transition: transform .08s ease, filter .2s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: scale(.98); }
+
+    .yes{
+      background: linear-gradient(180deg, var(--yes), var(--yes2));
+      color:white;
+      box-shadow: 0 16px 35px rgba(255,59,122,.35);
+      min-width:150px;
+    }
+    .yes:hover{ filter:brightness(1.03); }
+
+    /* "No" button will be absolutely positioned to allow dodging */
+    .no{
+      background: var(--no);
+      color: var(--noText);
+      box-shadow: 0 12px 24px rgba(0,0,0,.12);
+      min-width:120px;
+      position:absolute;
+      left: calc(50% + 92px);
+      top: 18px;
+    }
+
+    .footerNote{
+      margin-top:10px;
+      font-size:12px;
+      opacity:.65;
+    }
+
+    /* YAY screen */
+    .yay{
+      display:none;
+      text-align:center;
+    }
+    .yay h2{
+      margin:10px 0 0;
+      font-size: clamp(26px, 5vw, 40px);
+      letter-spacing:-.02em;
+    }
+    .gif{
+      margin:14px auto 0;
+      width:min(420px, 100%);
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid #00000012;
+      box-shadow: 0 16px 45px rgba(0,0,0,.18);
+      background:#fff;
+    }
+    .gif img{
+      display:block;
+      width:100%;
+      height:auto;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      display:none;
+    }
+    .piece{
+      position:absolute;
+      width:10px;
+      height:14px;
+      opacity:.9;
+      border-radius:3px;
+      animation: fall 1.2s linear forwards;
+    }
+    @keyframes fall{
+      from{ transform: translateY(-10vh) rotate(0deg); }
+      to{ transform: translateY(110vh) rotate(360deg); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts" id="hearts"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div id="askScreen">
+        <div class="bear" aria-hidden="true">🐻‍❄️</div>
+        <h1><span id="name">nirali</span> will you be my valentine?</h1>
+        <div class="sub">be honest. (you can’t click no 😈)</div>
+
+        <div class="btnRow" id="btnRow">
+          <button class="yes" id="yesBtn">Yes 💖</button>
+          <button class="no" id="noBtn">No</button>
+        </div>
+
+        <div class="footerNote">Tip: try to hover/tap “No”.</div>
+      </div>
+
+      <div class="yay" id="yayScreen">
+        <div class="bear" aria-hidden="true">💘</div>
+        <h2>YAY! 🎉</h2>
+        <div class="sub">best answer ever 😭❤️</div>
+
+        <div class="gif">
+          <!-- Change this GIF to anything you want -->
+          <img id="yayGif"
+               alt="Celebration GIF"
+               src="https://i.pinimg.com/1200x/8d/28/57/8d28577e54001eb7a9a53894ecdab2f2.jpg" />
+        </div>
+
+        <div class="btnRow" style="min-height:auto; padding-bottom:0;">
+          <button class="yes" id="resetBtn" style="min-width:200px;">Make another 💌</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ====== Customize these ======
+    const VALENTINE_NAME = "nirali"; // <-- change name
+    // Optional: set a different emoji icon
+    // const ICON_EMOJI = "🐻";
+    // =============================
+
+    const nameEl = document.getElementById("name");
+    nameEl.textContent = VALENTINE_NAME;
+
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const btnRow = document.getElementById("btnRow");
+
+    const askScreen = document.getElementById("askScreen");
+    const yayScreen = document.getElementById("yayScreen");
+
+    const hearts = document.getElementById("hearts");
+    const confetti = document.getElementById("confetti");
+
+    // Floating hearts background
+    function spawnHearts(){
+      const emojis = ["💗","💖","💘","💕","💞","❤️"];
+      for(let i=0;i<16;i++){
+        const s = document.createElement("div");
+        s.className = "heart";
+        s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        const left = Math.random()*100;
+        const dur = 6 + Math.random()*8;
+        const delay = Math.random()*6;
+        s.style.left = left + "vw";
+        s.style.animationDuration = dur + "s";
+        s.style.animationDelay = (-delay) + "s";
+        s.style.fontSize = (14 + Math.random()*18) + "px";
+        hearts.appendChild(s);
+      }
+    }
+    spawnHearts();
+
+    // Keep "No" button inside the btnRow bounds
+    function moveNoButton(){
+      const rowRect = btnRow.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 8;
+      const maxX = rowRect.width - btnRect.width - padding;
+      const maxY = rowRect.height - btnRect.height - padding;
+
+      const x = padding + Math.random() * Math.max(1, maxX - padding);
+      const y = padding + Math.random() * Math.max(1, maxY - padding);
+
+      // position relative to btnRow
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    // Start in a reasonable position
+    requestAnimationFrame(moveNoButton);
+
+    // Desktop: dodge on hover or when cursor gets close
+    function handleDodge(e){
+      moveNoButton();
+      // tiny vibration effect on supported devices
+      if (navigator.vibrate) navigator.vibrate(10);
+    }
+
+    // Trigger dodge on hover + on pointer entering
+    noBtn.addEventListener("mouseenter", handleDodge);
+    noBtn.addEventListener("pointerenter", handleDodge);
+
+    // Mobile: dodge when user tries to tap it
+    noBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      handleDodge(e);
+    });
+
+    // Optional: also dodge when cursor gets near (feels more "alive")
+    document.addEventListener("mousemove", (e) => {
+      const r = noBtn.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const cy = r.top + r.height/2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if(dist < 90) moveNoButton();
+    });
+
+    // YES => show yay screen
+    function popConfetti(){
+      confetti.style.display = "block";
+      confetti.innerHTML = "";
+      const colors = ["#ff3b7a","#ffb3c7","#ffd166","#ffffff","#c77dff","#ff5d8f"];
+      const pieces = 80;
+
+      for(let i=0;i<pieces;i++){
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.style.left = (Math.random()*100) + "vw";
+        p.style.top = (-10 - Math.random()*30) + "vh";
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.transform = `rotate(${Math.random()*360}deg)`;
+        p.style.animationDelay = (Math.random()*0.25) + "s";
+        p.style.width = (8 + Math.random()*10) + "px";
+        p.style.height = (10 + Math.random()*16) + "px";
+        confetti.appendChild(p);
+      }
+
+      // hide after animation
+      setTimeout(() => { confetti.style.display = "none"; }, 1600);
+    }
+
+    yesBtn.addEventListener("click", () => {
+      popConfetti();
+      askScreen.style.display = "none";
+      yayScreen.style.display = "block";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      yayScreen.style.display = "none";
+      askScreen.style.display = "block";
+      requestAnimationFrame(moveNoButton);
+    });
+  </script>
+</body>
+</html>
